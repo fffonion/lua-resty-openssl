@@ -434,6 +434,8 @@ false
 --- no_error_log
 [error]
 
+
+
 === TEST 7: Loads public then private P-256 JWKs
 --- http_config eval: $::HttpConfig
 --- config
@@ -459,6 +461,8 @@ false
 OK
 --- no_error_log
 [error]
+
+
 
 === TEST 8: Loads private then public P-256 JWKs
 --- http_config eval: $::HttpConfig
@@ -486,6 +490,8 @@ OK
 --- no_error_log
 [error]
 
+
+
 === TEST 9: Loads an exported Ed25519 public JWK with type pu
 --- http_config eval: $::HttpConfig
 --- config
@@ -509,6 +515,8 @@ OK
 OK
 --- no_error_log
 [error]
+
+
 
 === TEST 10: Rejects RSA, EC, and OKP public JWKs with type pr
 --- http_config eval: $::HttpConfig
