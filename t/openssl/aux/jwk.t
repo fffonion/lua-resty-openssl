@@ -427,8 +427,117 @@ OK
     }
 --- request
     GET /t
---- response_body_like eval
-'false
-'
+--- response_body
+false
+false
+false
+--- no_error_log
+[error]
+
+=== TEST 7: Loads public then private P-256 JWKs
+--- http_config eval: $::HttpConfig
+--- config
+    location =/t {
+        content_by_lua_block {
+            if require("resty.openssl.version").OPENSSL_3_UP then
+                local pkey = require("resty.openssl.pkey")
+                local key = myassert(pkey.new({type = "EC", curve = "prime256v1"}))
+                local public = myassert(key:tostring("public", "JWK"))
+                local private = myassert(key:tostring("private", "JWK"))
+
+                local pubkey = myassert(pkey.new(public, {format = "JWK", type = "pu"}))
+                local privkey = myassert(pkey.new(private, {format = "JWK", type = "pr"}))
+                assert(pubkey:is_private() == false)
+                assert(privkey:is_private() == true)
+            end
+            ngx.say("OK")
+        }
+    }
+--- request
+    GET /t
+--- response_body
+OK
+--- no_error_log
+[error]
+
+=== TEST 8: Loads private then public P-256 JWKs
+--- http_config eval: $::HttpConfig
+--- config
+    location =/t {
+        content_by_lua_block {
+            if require("resty.openssl.version").OPENSSL_3_UP then
+                local pkey = require("resty.openssl.pkey")
+                local key = myassert(pkey.new({type = "EC", curve = "prime256v1"}))
+                local public = myassert(key:tostring("public", "JWK"))
+                local private = myassert(key:tostring("private", "JWK"))
+
+                local privkey = myassert(pkey.new(private, {format = "JWK", type = "pr"}))
+                local pubkey = myassert(pkey.new(public, {format = "JWK", type = "pu"}))
+                assert(privkey:is_private() == true)
+                assert(pubkey:is_private() == false)
+            end
+            ngx.say("OK")
+        }
+    }
+--- request
+    GET /t
+--- response_body
+OK
+--- no_error_log
+[error]
+
+=== TEST 9: Loads an exported Ed25519 public JWK with type pu
+--- http_config eval: $::HttpConfig
+--- config
+    location =/t {
+        content_by_lua_block {
+            if require("resty.openssl.version").OPENSSL_3_UP then
+                local pkey = require("resty.openssl.pkey")
+                local key = myassert(pkey.new({type = "Ed25519"}))
+                local public = myassert(key:tostring("public", "JWK"))
+                local pubkey = myassert(pkey.new(public, {format = "JWK", type = "pu"}))
+
+                assert(pubkey:is_private() == false)
+                assert(myassert(pubkey:tostring("public", "DER")) == myassert(key:tostring("public", "DER")))
+            end
+            ngx.say("OK")
+        }
+    }
+--- request
+    GET /t
+--- response_body
+OK
+--- no_error_log
+[error]
+
+=== TEST 10: Rejects RSA, EC, and OKP public JWKs with type pr
+--- http_config eval: $::HttpConfig
+--- config
+    location =/t {
+        content_by_lua_block {
+            if not require("resty.openssl.version").OPENSSL_3_UP then
+                ngx.say("RSA: true\nEC: true\nEd25519: true")
+                return
+            end
+            local pkey = require("resty.openssl.pkey")
+            local configs = {
+                {type = "RSA"},
+                {type = "EC", curve = "prime256v1"},
+                {type = "Ed25519"},
+            }
+            for _, config in ipairs(configs) do
+                local key = myassert(pkey.new(config))
+                local public = myassert(key:tostring("public", "JWK"))
+                local imported, err = pkey.new(public, {format = "JWK", type = "pr"})
+                ngx.say(config.type, ": ", imported == nil and err ~= nil)
+            end
+        }
+    }
+--- request
+    GET /t
+--- response_body
+RSA: true
+EC: true
+Ed25519: true
 --- no_error_log
 [error]
