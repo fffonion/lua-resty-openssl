@@ -1,0 +1,50 @@
+name: Update contributor avatars
+
+on:
+  schedule:
+    - cron: '17 1 * * 1'
+  workflow_dispatch:
+
+concurrency:
+  group: update-contributor-avatars
+
+jobs:
+  update:
+    if: github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with:
+          ref: ${{ github.ref_name }}
+
+      - name: Update README
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api --paginate --slurp "repos/${GITHUB_REPOSITORY}/contributors?per_page=100" |
+            python3 scripts/update_contributors.py
+
+      - name: Open or update the contributor PR
+        id: contributors-pr
+        uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1 # v8.1.3
+        with:
+          add-paths: README.md
+          branch: automation/update-contributor-avatars
+          delete-branch: true
+          author: github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com>
+          commit-message: 'docs: update contributor avatars'
+          title: 'docs: update contributor avatars'
+          body: Refresh the README contributor avatars from the GitHub contributor list.
+
+      - name: Enable auto-merge
+        if: steps.contributors-pr.outputs.pull-request-number != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ steps.contributors-pr.outputs.pull-request-number }}
+          PR_HEAD_SHA: ${{ steps.contributors-pr.outputs.pull-request-head-sha }}
+        run: gh pr merge --auto --squash --match-head-commit "$PR_HEAD_SHA" "$PR_NUMBER"
