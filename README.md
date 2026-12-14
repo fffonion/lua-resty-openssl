@@ -4924,6 +4924,7 @@ This project receives contribution from following developers:
   <a href="https://github.com/fffonion"><img src="https://avatars.githubusercontent.com/u/2135445?v=4" width="48" height="48" alt="@fffonion" title="@fffonion"></a>
   <a href="https://github.com/fl0ppy-d1sk"><img src="https://avatars.githubusercontent.com/u/54334437?v=4" width="48" height="48" alt="@fl0ppy-d1sk" title="@fl0ppy-d1sk"></a>
   <a href="https://github.com/GUI"><img src="https://avatars.githubusercontent.com/u/12112?v=4" width="48" height="48" alt="@GUI" title="@GUI"></a>
+  <a href="https://github.com/isshe"><img src="https://avatars.githubusercontent.com/u/13636347?v=4" width="48" height="48" alt="@isshe" title="@isshe"></a>
   <a href="https://github.com/jschmid1"><img src="https://avatars.githubusercontent.com/u/6840312?v=4" width="48" height="48" alt="@jschmid1" title="@jschmid1"></a>
   <a href="https://github.com/leafo"><img src="https://avatars.githubusercontent.com/u/15198?v=4" width="48" height="48" alt="@leafo" title="@leafo"></a>
   <a href="https://github.com/nasrullo"><img src="https://avatars.githubusercontent.com/u/4549133?v=4" width="48" height="48" alt="@nasrullo" title="@nasrullo"></a>
