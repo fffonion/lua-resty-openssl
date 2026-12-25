@@ -174,7 +174,7 @@ end
 function _M:to_der()
   local asn1 = C.X509_EXTENSION_get_data(self.ctx)
 
-  return ffi_str(asn1_macro.ASN1_STRING_get0_data(asn1))
+  return ffi_str(asn1_macro.ASN1_STRING_get0_data(asn1), C.ASN1_STRING_length(asn1))
 end
 
 function _M.from_data(any, txtnid, crit)
