@@ -385,3 +385,28 @@ Policy: 1.3.5.8
 "
 --- no_error_log
 [error]
+
+
+
+=== TEST 12: Returns DER encoded data that contains zero bytes
+--- http_config eval: $::HttpConfig
+--- config
+    location =/t {
+        content_by_lua_block {
+            local extension = require("resty.openssl.x509.extension")
+            local to_hex = require("helper").to_hex
+
+            -- an OCTET STRING with a zero byte in the middle, and one at the end
+            for _, der in ipairs({ "\x04\x04\x01\x00\x02\x03", "\x04\x02\x01\x00" }) do
+                local ext = myassert(extension.from_der(der, "subjectKeyIdentifier"))
+                ngx.say(to_hex(ext:to_der()))
+            end
+        }
+    }
+--- request
+    GET /t
+--- response_body
+040401000203
+04020100
+--- no_error_log
+[error]
